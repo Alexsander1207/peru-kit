@@ -1,0 +1,67 @@
+{
+  "name": "peru-kit",
+  "version": "0.1.0",
+  "description": "Tipo de cambio oficial SBS/SUNAT por fecha desde la API del BCRP, y validación de RUC y DNI que dice por qué falla. Sin dependencias.",
+  "keywords": [
+    "peru",
+    "sunat",
+    "sbs",
+    "bcrp",
+    "tipo-de-cambio",
+    "ruc",
+    "dni",
+    "validacion",
+    "soles",
+    "pen"
+  ],
+  "license": "MIT",
+  "author": "Alexsander1207",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alexsander1207/peru-kit.git"
+  },
+  "homepage": "https://github.com/Alexsander1207/peru-kit#readme",
+  "bugs": {
+    "url": "https://github.com/Alexsander1207/peru-kit/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "peru-kit": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prueba:real": "node scripts/prueba-real.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

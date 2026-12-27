@@ -1,0 +1,27 @@
+{
+  "_nota": "Datos de prueba con la misma forma que la API del BCRP. Los valores NO son tipos de cambio reales.",
+  "config": {
+    "title": "Tipo de cambio",
+    "series": [
+      { "name": "Tipo de cambio - TC Sistema bancario SBS (S/ por US$) - Compra", "dec": "3" },
+      { "name": "Tipo de cambio - TC Sistema bancario SBS (S/ por US$) - Venta", "dec": "3" }
+    ]
+  },
+  "periods": [
+    { "name": "07.Dic.26", "values": ["3.401", "3.409"] },
+    { "name": "08.Dic.26", "values": ["n.d.", "n.d."] },
+    { "name": "09.Dic.26", "values": ["n.d.", "n.d."] },
+    { "name": "10.Dic.26", "values": ["3.405", "3.412"] },
+    { "name": "11.Dic.26", "values": ["3.398", "3.404"] },
+    { "name": "14.Dic.26", "values": ["3.392", "3.399"] },
+    { "name": "15.Dic.26", "values": ["3.388", "3.395"] },
+    { "name": "16.Dic.26", "values": ["3.390", "3.396"] },
+    { "name": "17.Dic.26", "values": ["3.385", "3.391"] },
+    { "name": "18.Dic.26", "values": ["3.380", "3.387"] },
+    { "name": "21.Dic.26", "values": ["3.377", "3.383"] },
+    { "name": "22.Dic.26", "values": ["3.374", "3.380"] },
+    { "name": "23.Dic.26", "values": ["3.371", "3.378"] },
+    { "name": "24.Dic.26", "values": ["3.369", "3.375"] },
+    { "name": "25.Dic.26", "values": ["n.d.", "n.d."] }
+  ]
+}
