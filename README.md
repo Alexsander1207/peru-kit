@@ -31,7 +31,7 @@ Los datos vienen de la [API pública del BCRP](https://estadisticas.bcrp.gob.pe/
 npm install peru-kit
 ```
 
-Necesita Node 18 o superior (usa el `fetch` de Node). La validación de RUC y DNI funciona también en el navegador; el tipo de cambio depende de que el BCRP permita llamadas desde el navegador, cosa que no está comprobada, así que úsalo desde tu servidor.
+Necesita Node 20 o superior (usa el `fetch` de Node). La validación de RUC y DNI funciona también en el navegador; el tipo de cambio depende de que el BCRP permita llamadas desde el navegador, cosa que no está comprobada, así que úsalo desde tu servidor.
 
 ## Tipo de cambio
 

@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [18, 20, 22]
+        node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -22,3 +22,21 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node dist/cli.js ruc 20131312955
+
+  node-20:
+    # Las herramientas de prueba piden Node 22, pero el paquete publicado debe correr en Node 20.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - run: node dist/cli.js ruc 20131312955
+      - run: node -e "const k = require('./dist/index.cjs'); if (k.rucDesdeDni('12345678') !== '10123456781') process.exit(1)"
+      - run: node --input-type=module -e "import { validarDni } from './dist/index.js'; if (!validarDni('12345678').valido) process.exit(1)"
