@@ -133,13 +133,29 @@ export async function cierresSbs(
 
   // Sin datos en el rango, el BCRP a veces responde vacío o con una página en vez de JSON.
   if (texto.trim() === "") return [];
-  let datos: unknown;
+  return leerRespuestaBcrp(parsearJsonBcrp(texto));
+}
+
+/**
+ * El BCRP a veces agrega caracteres sueltos después del JSON. Si el texto no se puede leer entero,
+ * se lee desde la primera `{` hasta la última `}`.
+ */
+export function parsearJsonBcrp(texto: string): unknown {
+  const limpio = texto.replace(/^\uFEFF/, "");
   try {
-    datos = JSON.parse(texto);
-  } catch (error) {
-    throw new PeruKitError("respuesta_invalida", "El BCRP no respondió con JSON.", { cause: error });
+    return JSON.parse(limpio);
+  } catch (primerError) {
+    const inicio = limpio.indexOf("{");
+    const fin = limpio.lastIndexOf("}");
+    if (inicio !== -1 && fin > inicio) {
+      try {
+        return JSON.parse(limpio.slice(inicio, fin + 1));
+      } catch {
+        // Cae al error de abajo.
+      }
+    }
+    throw new PeruKitError("respuesta_invalida", "El BCRP no respondió con JSON.", { cause: primerError });
   }
-  return leerRespuestaBcrp(datos);
 }
 
 function revisarNoFutura(fecha: string, hoy: string, permitirManiana: boolean): void {

@@ -73,6 +73,13 @@ describe("cierresSbs", () => {
     ).rejects.toMatchObject({ codigo: "respuesta_invalida" });
   });
 
+  it("tolera caracteres sueltos después del JSON, como hace a veces el BCRP", async () => {
+    const cuerpo = '{"periods":[{"name":"23.Dic.26","values":["3.489","3.497"]}]}\n<!-- x -->';
+    expect(await cierresSbs("2026-12-01", "2026-12-24", { fetch: fetchQueResponde(cuerpo) })).toEqual([
+      { fecha: "2026-12-23", compra: 3.489, venta: 3.497 },
+    ]);
+  });
+
   it("trata una respuesta vacía como un rango sin datos", async () => {
     expect(await cierresSbs("2026-12-01", "2026-12-24", { fetch: fetchQueResponde("") })).toEqual([]);
   });

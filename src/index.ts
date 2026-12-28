@@ -8,6 +8,7 @@ export {
   tipoCambioRango,
   cierresSbs,
   leerRespuestaBcrp,
+  parsearJsonBcrp,
   fechaDePeriodoBcrp,
   URL_BCRP,
   SERIES_SBS,
