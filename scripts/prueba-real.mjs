@@ -19,12 +19,16 @@ for (const c of cierres) {
   revisar(sano, `${c.fecha}  compra ${c.compra.toFixed(3)}  venta ${c.venta.toFixed(3)}`);
 }
 
+// Una pausa entre consultas para no saturar al BCRP.
+const pausa = () => new Promise((r) => setTimeout(r, 2000));
+await pausa();
 const rango = await tipoCambioRango(restar(hoy, 7), hoy);
 console.log("\nRegla SUNAT, últimos 7 días (compara con la tabla de tipo de cambio de SUNAT):");
 for (const r of rango) {
   console.log(`  ${r.fecha}  compra ${r.compra.toFixed(3)}  venta ${r.venta.toFixed(3)}  (cierre SBS ${r.fechaCierreSbs})`);
 }
 
+await pausa();
 const deHoy = await tipoCambio();
 revisar(deHoy.fecha === hoy, `tipoCambio() sin fecha usa hoy en Lima (${hoy})`);
 

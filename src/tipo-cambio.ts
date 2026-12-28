@@ -39,6 +39,11 @@ export interface OpcionesTipoCambio {
   diasAtras?: number;
   /** Otra URL base para la API (por ejemplo, un proxy propio). */
   urlBase?: string;
+  /**
+   * Cuántas veces reintentar si el BCRP responde con una página de error en vez de datos
+   * (pasa cuando se le hacen varias consultas seguidas). Por defecto 2, con una espera creciente.
+   */
+  reintentos?: number;
 }
 
 const MESES: Record<string, number> = {
@@ -97,8 +102,32 @@ export async function cierresSbs(
     throw new PeruKitError("fecha_invalida", `La fecha inicial (${inicio}) es posterior a la final (${fin}).`);
   }
 
-  const base = (opciones.urlBase ?? URL_BCRP).replace(/\/+$/, "");
-  const url = `${base}/${SERIES_SBS.compra}-${SERIES_SBS.venta}/json/${inicio}/${fin}`;
+  const url = `${(opciones.urlBase ?? URL_BCRP).replace(/\/+$/, "")}/${SERIES_SBS.compra}-${SERIES_SBS.venta}/json/${inicio}/${fin}`;
+  const reintentos = opciones.reintentos ?? 2;
+  for (let intento = 0; ; intento++) {
+    try {
+      return await consultarUnaVez(url, opciones);
+    } catch (error) {
+      const reintentable =
+        error instanceof PeruKitError &&
+        (error.codigo === "respuesta_invalida" || (error.codigo === "error_red" && error.reintentable));
+      if (!reintentable || intento >= reintentos || opciones.signal?.aborted) throw error;
+      await esperar(1_500 * (intento + 1), opciones.signal);
+    }
+  }
+}
+
+function esperar(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolver) => {
+    const reloj = setTimeout(resolver, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(reloj);
+      resolver();
+    }, { once: true });
+  });
+}
+
+async function consultarUnaVez(url: string, opciones: OpcionesTipoCambio): Promise<CierreSbs[]> {
   const hacerFetch = opciones.fetch ?? globalThis.fetch;
   if (typeof hacerFetch !== "function") {
     throw new PeruKitError("error_red", "No hay fetch disponible. Usa Node 18 o superior, o pásalo en opciones.fetch.");
@@ -116,7 +145,9 @@ export async function cierresSbs(
       headers: { accept: "application/json", "user-agent": `peru-kit/${VERSION} (+https://github.com/Alexsander1207/peru-kit)` },
     });
     if (!respuesta.ok) {
-      throw new PeruKitError("error_red", `El BCRP respondió con el estado ${respuesta.status}.`);
+      const error = new PeruKitError("error_red", `El BCRP respondió con el estado ${respuesta.status}.`);
+      error.reintentable = respuesta.status === 429 || respuesta.status >= 500;
+      throw error;
     }
     texto = await respuesta.text();
   } catch (error) {
@@ -154,7 +185,9 @@ export function parsearJsonBcrp(texto: string): unknown {
         // Cae al error de abajo.
       }
     }
-    throw new PeruKitError("respuesta_invalida", "El BCRP no respondió con JSON.", { cause: primerError });
+    const titulo = /<title>\s*([^<]{1,120})/i.exec(limpio)?.[1]?.trim();
+    const detalle = titulo ? ` Respondió una página: "${titulo}".` : "";
+    throw new PeruKitError("respuesta_invalida", `El BCRP no respondió con datos.${detalle}`, { cause: primerError });
   }
 }
 

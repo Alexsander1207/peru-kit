@@ -63,13 +63,13 @@ describe("cierresSbs", () => {
 
   it("convierte un estado HTTP malo en error_red", async () => {
     await expect(
-      cierresSbs("2026-12-01", "2026-12-24", { fetch: fetchQueResponde("caído", 503) }),
+      cierresSbs("2026-12-01", "2026-12-24", { fetch: fetchQueResponde("caído", 503), reintentos: 0 }),
     ).rejects.toMatchObject({ codigo: "error_red" });
   });
 
   it("convierte una respuesta que no es JSON en respuesta_invalida", async () => {
     await expect(
-      cierresSbs("2026-12-01", "2026-12-24", { fetch: fetchQueResponde("<html>error</html>") }),
+      cierresSbs("2026-12-01", "2026-12-24", { fetch: fetchQueResponde("<html><title>Error</title></html>"), reintentos: 0 }),
     ).rejects.toMatchObject({ codigo: "respuesta_invalida" });
   });
 
@@ -81,6 +81,32 @@ describe("cierresSbs", () => {
     expect(await cierresSbs("2026-12-01", "2026-12-24", { fetch: fetchQueResponde(cuerpo) })).toEqual([
       { fecha: "2026-12-23", compra: 3.489, venta: 3.497 },
     ]);
+  });
+
+  it("reintenta cuando el BCRP responde una página en vez de datos", async () => {
+    vi.useRealTimers();
+    let llamadas = 0;
+    const buenas = fetchFalso();
+    const aVeces = (async (url: string, init?: RequestInit) => {
+      llamadas++;
+      if (llamadas === 1) return new Response("<!DOCTYPE html><title>Espere</title>", { status: 200 });
+      return buenas(url, init);
+    }) as typeof fetch;
+    const cierres = await cierresSbs("2026-12-20", "2026-12-24", { fetch: aVeces });
+    expect(llamadas).toBe(2);
+    expect(cierres.at(-1)?.fecha).toBe("2026-12-24");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-28T15:00:00Z"));
+  }, 10_000);
+
+  it("no reintenta un error 404", async () => {
+    let llamadas = 0;
+    const f = (async () => {
+      llamadas++;
+      return new Response("no", { status: 404 });
+    }) as typeof fetch;
+    await expect(cierresSbs("2026-12-20", "2026-12-24", { fetch: f })).rejects.toMatchObject({ codigo: "error_red" });
+    expect(llamadas).toBe(1);
   });
 
   it("trata una respuesta vacía como un rango sin datos", async () => {
@@ -142,7 +168,7 @@ describe("tipoCambio (regla SUNAT)", () => {
   });
 
   it("avisa cuando no hay cierres en la ventana", async () => {
-    await expect(tipoCambio("2026-12-24", { fetch: fetchQueResponde('{"periods":[]}') })).rejects.toMatchObject({
+    await expect(tipoCambio("2026-12-24", { fetch: fetchQueResponde('{"periods":[]}'), reintentos: 0 })).rejects.toMatchObject({
       codigo: "sin_datos",
     });
   });

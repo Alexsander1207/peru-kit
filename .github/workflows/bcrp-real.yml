@@ -15,21 +15,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Depurar rangos del BCRP
-        run: |
-          node -e '
-            const base = "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04639PD-PD04640PD/json";
-            const rangos = [["2026-12-05","2026-12-26"],["2026-12-05","2026-12-27"],["2026-12-05","2026-12-26"],["2026-12-12","2026-12-24"],["2026-12-05","2026-12-23"]];
-            (async () => {
-              for (const [d,h] of rangos) {
-                const r = await fetch(`${base}/${d}/${h}`, { headers: { accept: "application/json", "user-agent": "peru-kit-debug" } });
-                const t = await r.text();
-                const titulo = (/<title>([^<]*)/i.exec(t) || [])[1];
-                console.log(d, h, r.status, r.headers.get("content-type"), t.length, titulo || JSON.stringify(t.slice(0,80)));
-                await new Promise(z => setTimeout(z, 1500));
-              }
-            })();
-          '
       - run: npm ci
       - run: npm run build
       - run: npm run prueba:real

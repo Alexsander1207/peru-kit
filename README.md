@@ -59,7 +59,7 @@ const diciembre = await tipoCambioRango("2026-12-01", "2026-12-31");
 
 La fecha puede ser `"AAAA-MM-DD"` o un `Date` (se toma su día en hora de Lima).
 
-Opciones: `timeoutMs` (10 000 por defecto), `signal`, `fetch` (para pruebas o proxies), `diasAtras` (cuánto buscar hacia atrás, 15 por defecto) y `urlBase`.
+Opciones: `timeoutMs` (10 000 por defecto), `signal`, `fetch` (para pruebas o proxies), `diasAtras` (cuánto buscar hacia atrás, 15 por defecto), `reintentos` (2 por defecto, por si el BCRP responde una página de error cuando recibe varias consultas seguidas) y `urlBase`.
 
 ### Errores
 
