@@ -21,7 +21,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: node dist/cli.js ruc 20131312955
+      - run: node bin/peru-kit.js ruc 20131312955
 
   node-20:
     # Las herramientas de prueba piden Node 22, pero el paquete publicado debe correr en Node 20.
@@ -37,6 +37,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 20
-      - run: node dist/cli.js ruc 20131312955
+      - run: node bin/peru-kit.js ruc 20131312955
       - run: node -e "const k = require('./dist/index.cjs'); if (k.rucDesdeDni('12345678') !== '10123456781') process.exit(1)"
       - run: node --input-type=module -e "import { validarDni } from './dist/index.js'; if (!validarDni('12345678').valido) process.exit(1)"

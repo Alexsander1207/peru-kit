@@ -42,10 +42,11 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "peru-kit": "./dist/cli.js"
+    "peru-kit": "bin/peru-kit.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "bin"
   ],
   "sideEffects": false,
   "engines": {
