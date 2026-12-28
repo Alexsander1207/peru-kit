@@ -15,19 +15,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Respuesta cruda del BCRP (para depurar)
-        run: |
-          desde=$(date -u -d '20 days ago' +%F); hasta=$(date -u +%F)
-          curl -sS "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04639PD-PD04640PD/json/$desde/$hasta" -o crudo.txt
-          wc -c crudo.txt
-          tail -c 300 crudo.txt | cat -A
-      - name: Final de la respuesta que recibe Node (para depurar)
-        run: |
-          node -e '
-            const h = new Date().toISOString().slice(0,10), d = new Date(Date.now()-20*864e5).toISOString().slice(0,10);
-            fetch(`https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04639PD-PD04640PD/json/${d}/${h}`, { headers: { accept: "application/json" } })
-              .then(r => r.text()).then(t => console.log(t.length, JSON.stringify(t.slice(-200))));
-          '
       - run: npm ci
       - run: npm run build
       - run: npm run prueba:real

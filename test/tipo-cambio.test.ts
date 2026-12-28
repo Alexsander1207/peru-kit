@@ -74,7 +74,10 @@ describe("cierresSbs", () => {
   });
 
   it("tolera caracteres sueltos después del JSON, como hace a veces el BCRP", async () => {
-    const cuerpo = '{"periods":[{"name":"23.Dic.26","values":["3.489","3.497"]}]}\n<!-- x -->';
+    // Así llega a veces: el JSON y detrás un aviso HTML del servidor que incluye llaves.
+    const cuerpo =
+      '{"periods":[{"name":"23.Dic.26","values":["3.489","3.497"]}]}' +
+      "<br />\n<table class='xdebug-error'><tr><td>{main}( )</td><td>getBrowser(  )</td></tr></table>";
     expect(await cierresSbs("2026-12-01", "2026-12-24", { fetch: fetchQueResponde(cuerpo) })).toEqual([
       { fecha: "2026-12-23", compra: 3.489, venta: 3.497 },
     ]);

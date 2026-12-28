@@ -1,4 +1,5 @@
 import { PeruKitError } from "./errores.js";
+import { VERSION } from "./version.js";
 import { diasEntre, hoyEnLima, normalizarFecha, sumarDias, type FechaEntrada } from "./fechas.js";
 
 /** API pública de series estadísticas del BCRP (BCRPData). */
@@ -112,7 +113,7 @@ export async function cierresSbs(
   try {
     const respuesta = await hacerFetch(url, {
       signal: control.signal,
-      headers: { accept: "application/json" },
+      headers: { accept: "application/json", "user-agent": `peru-kit/${VERSION} (+https://github.com/Alexsander1207/peru-kit)` },
     });
     if (!respuesta.ok) {
       throw new PeruKitError("error_red", `El BCRP respondió con el estado ${respuesta.status}.`);
@@ -137,25 +138,49 @@ export async function cierresSbs(
 }
 
 /**
- * El BCRP a veces agrega caracteres sueltos después del JSON. Si el texto no se puede leer entero,
- * se lee desde la primera `{` hasta la última `}`.
+ * El BCRP a veces agrega después del JSON un aviso de su servidor en HTML.
+ * Si el texto no se puede leer entero, se lee solo el primer objeto JSON completo.
  */
 export function parsearJsonBcrp(texto: string): unknown {
   const limpio = texto.replace(/^\uFEFF/, "");
   try {
     return JSON.parse(limpio);
   } catch (primerError) {
-    const inicio = limpio.indexOf("{");
-    const fin = limpio.lastIndexOf("}");
-    if (inicio !== -1 && fin > inicio) {
+    const objeto = primerObjetoJson(limpio);
+    if (objeto !== null) {
       try {
-        return JSON.parse(limpio.slice(inicio, fin + 1));
+        return JSON.parse(objeto);
       } catch {
         // Cae al error de abajo.
       }
     }
     throw new PeruKitError("respuesta_invalida", "El BCRP no respondió con JSON.", { cause: primerError });
   }
+}
+
+/** Devuelve el primer objeto `{...}` balanceado del texto, respetando las comillas. */
+function primerObjetoJson(texto: string): string | null {
+  const inicio = texto.indexOf("{");
+  if (inicio === -1) return null;
+  let profundidad = 0;
+  let enTexto = false;
+  let escapado = false;
+  for (let i = inicio; i < texto.length; i++) {
+    const c = texto[i];
+    if (enTexto) {
+      if (escapado) escapado = false;
+      else if (c === "\\") escapado = true;
+      else if (c === '"') enTexto = false;
+      continue;
+    }
+    if (c === '"') enTexto = true;
+    else if (c === "{") profundidad++;
+    else if (c === "}") {
+      profundidad--;
+      if (profundidad === 0) return texto.slice(inicio, i + 1);
+    }
+  }
+  return null;
 }
 
 function revisarNoFutura(fecha: string, hoy: string, permitirManiana: boolean): void {
