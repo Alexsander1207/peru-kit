@@ -32,6 +32,24 @@ await pausa();
 const deHoy = await tipoCambio();
 revisar(deHoy.fecha === hoy, `tipoCambio() sin fecha usa hoy en Lima (${hoy})`);
 
+// Valores que SUNAT publicó para esos días, según notas de prensa (América TV) que citan a SUNAT.
+// Si coinciden, la regla "cierre SBS del día hábil anterior" está bien aplicada.
+const publicadosSunat = [
+  { fecha: "2025-12-23", compra: 3.36, venta: 3.372 },
+  { fecha: "2025-12-26", compra: 3.359, venta: 3.369 }, // viernes después de Navidad
+  { fecha: "2025-12-30", compra: 3.361, venta: 3.372 },
+];
+console.log("\nComparación con valores publicados por SUNAT:");
+for (const esperado of publicadosSunat) {
+  await pausa();
+  const r = await tipoCambio(esperado.fecha);
+  const igual = r.compra === esperado.compra && r.venta === esperado.venta;
+  revisar(
+    igual,
+    `${esperado.fecha}: peru-kit ${r.compra}/${r.venta} (cierre SBS ${r.fechaCierreSbs}), SUNAT ${esperado.compra}/${esperado.venta}`,
+  );
+}
+
 if (fallas > 0) {
   console.error(`\n${fallas} comprobaciones fallaron.`);
   process.exit(1);
